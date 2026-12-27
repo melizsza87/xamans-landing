@@ -24,3 +24,9 @@ test('invalid manifest rejected', () => assert.equal(evaluate(null,candidate).va
 test('invalid candidate rejected', () => assert.equal(evaluate(fresh(),'latest').valid,false));
 test('approval cannot be replaced with automated test', () => { const m=fresh(); m.gates.legal_mx.mode='automated'; assert.equal(evaluate(m,candidate).go,false); });
 test('prototype-shaped unknown gate rejected', () => { const m=fresh(); m.gates.toString={status:'passed'}; assert.equal(evaluate(m,candidate).valid,false); });
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+const cli = (...args) => spawnSync(process.execPath, [fileURLToPath(new URL('./release-gate.mjs', import.meta.url)), ...args], {encoding:'utf8'});
+test('CLI validation passes schema not readiness', () => { const r=cli('--validate'); assert.equal(r.status,0); assert.equal(JSON.parse(r.stdout).decision,'NO GO'); });
+test('CLI release returns nonzero on pending gates', () => { const r=cli('--release',candidate); assert.equal(r.status,1); assert.equal(JSON.parse(r.stdout).blocking.length,14); });
+test('CLI invalid or missing candidate returns usage error', () => { assert.equal(cli('--release').status,2); assert.equal(cli('--release','latest').status,2); assert.equal(cli('--oops').status,2); });
