@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "project": "Cantalove",
+  "gates": {
+    "architecture": {"status":"pending","reason":"Re-review candidate, async job durability and data flows."},
+    "code_review": {"status":"pending","reason":"Independent review of exact candidate required."},
+    "automated_tests": {"status":"pending","reason":"October history: 38 unit/SQL/mock and 4 browser tests; rerun against candidate."},
+    "security": {"status":"pending","reason":"Rerun dependency audit, authorization, secret and injection checks; fix blockers."},
+    "privacy": {"status":"pending","reason":"Review retention/deletion, consent and data processor inventory."},
+    "legal_mx": {"status":"pending","reason":"Counsel approval, notices, licensing, terms, refunds and tax review."},
+    "legal_us_eu": {"status":"pending","reason":"Document jurisdiction assessment and explicit launch geography; no US/EU expansion by default."},
+    "otp_delivery": {"status":"pending","reason":"Test OTP with authorized synthetic account using dedicated sandbox."},
+    "music_generation": {"status":"pending","reason":"Verify actual provider integration and license, original synthetic input, cost and audio."},
+    "payment_webhook": {"status":"pending","reason":"Verify separate sandbox buyer/seller, signatures, amounts and idempotency; no live charges."},
+    "private_download": {"status":"pending","reason":"Verify paid sandbox order, private delivery and second-device authorization."},
+    "recovery_idempotency": {"status":"pending","reason":"Verify duplicates, interrupted and failed jobs, retries, refund and recovery."},
+    "operational_readiness": {"status":"pending","reason":"Verify DNS, domain, alerting, rollback and budget limits."},
+    "release_owner": {"status":"pending","reason":"Separate human release approval after all other checks."}
+  }
+}
