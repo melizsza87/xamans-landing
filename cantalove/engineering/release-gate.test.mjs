@@ -1,0 +1,26 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { REQUIRED, evaluate } from './release-gate.mjs';
+const candidate = 'a'.repeat(40);
+const fresh = () => ({ schemaVersion: 1, project: 'test only', gates: Object.fromEntries(Object.entries(REQUIRED).map(([id, mode]) => [id, { status:'passed', mode, evidence:'test-reference-' + id, reviewer:'test-reviewer', date:'2026-12-27', candidateSha:candidate }])) });
+const manifest = JSON.parse(readFileSync(new URL('./release-evidence.json', import.meta.url)));
+test('real manifest is valid but fails closed on every pending gate', () => {
+  const r = evaluate(manifest,candidate); assert.equal(r.valid,true); assert.equal(r.go,false); assert.equal(r.blocking.length,14);
+});
+test('complete matching synthetic metadata exercises GO branch', () => assert.equal(evaluate(fresh(),candidate).go,true));
+test('candidate is mandatory for GO', () => assert.equal(evaluate(fresh()).go,false));
+test('stale candidate evidence blocks', () => assert.equal(evaluate(fresh(),'b'.repeat(40)).go,false));
+test('missing required gate is invalid', () => { const m=fresh(); delete m.gates.legal_mx; assert.equal(evaluate(m,candidate).valid,false); });
+test('unknown gate is invalid', () => { const m=fresh(); m.gates.extra={status:'passed'}; assert.equal(evaluate(m,candidate).valid,false); });
+test('mock cannot satisfy real sandbox mode', () => { const m=fresh(); m.gates.payment_webhook.mode='mock'; assert.equal(evaluate(m,candidate).go,false); });
+test('placeholder evidence rejected', () => { const m=fresh(); m.gates.music_generation.evidence='TBD'; assert.equal(evaluate(m,candidate).go,false); });
+test('missing legal approval blocks', () => { const m=fresh(); m.gates.legal_mx={status:'pending',reason:'counsel required'}; assert.equal(evaluate(m,candidate).go,false); });
+test('failed gate blocks', () => { const m=fresh(); m.gates.security={status:'failed',reason:'critical finding'}; assert.equal(evaluate(m,candidate).go,false); });
+test('missing reviewer rejected', () => { const m=fresh(); m.gates.release_owner.reviewer=''; assert.equal(evaluate(m,candidate).valid,false); });
+test('malformed date rejected', () => { const m=fresh(); m.gates.privacy.date='2026-02-30'; assert.equal(evaluate(m,candidate).valid,false); });
+test('missing reason invalid for pending', () => { const m=fresh(); m.gates.security={status:'pending'}; assert.equal(evaluate(m,candidate).valid,false); });
+test('invalid manifest rejected', () => assert.equal(evaluate(null,candidate).valid,false));
+test('invalid candidate rejected', () => assert.equal(evaluate(fresh(),'latest').valid,false));
+test('approval cannot be replaced with automated test', () => { const m=fresh(); m.gates.legal_mx.mode='automated'; assert.equal(evaluate(m,candidate).go,false); });
+test('prototype-shaped unknown gate rejected', () => { const m=fresh(); m.gates.toString={status:'passed'}; assert.equal(evaluate(m,candidate).valid,false); });
