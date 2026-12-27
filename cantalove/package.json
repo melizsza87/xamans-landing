@@ -12,7 +12,9 @@
     "test:e2e": "node tests/run-ui.mjs",
     "smoke:suno": "node --conditions=react-server --import tsx scripts/smoke-suno.ts",
     "check:config": "node scripts/check-config.mjs",
-    "check:public": "node scripts/check-public.mjs"
+    "check:public": "node scripts/check-public.mjs",
+    "test:engineering": "node --test engineering/release-gate.test.mjs",
+    "check:release": "node engineering/release-gate.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.117.1",
