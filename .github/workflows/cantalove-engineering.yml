@@ -1,0 +1,28 @@
+name: Cantalove engineering evidence
+on:
+  pull_request:
+    branches: [main, codex/cantalove-launch-readiness]
+    paths: ['cantalove/**', '.github/workflows/cantalove-engineering.yml']
+  push:
+    branches: [codex/cantalove-ecc-engineering-pilot]
+    paths: ['cantalove/**', '.github/workflows/cantalove-engineering.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  offline-gate-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: cantalove
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test offline gate only (no app dependencies, secrets or providers)
+        run: |
+          node --version
+          node --test engineering/release-gate.test.mjs
+          node engineering/release-gate.mjs --validate
